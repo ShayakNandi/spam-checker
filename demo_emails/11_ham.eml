@@ -1,0 +1,16 @@
+From: Alex Chen <alex@example.com>
+To: you@example.com
+Subject: Re: notes from yesterday's lecture
+Date: Fri, 11 Dec 2026 10:11:00 -0800
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hey,
+
+Here are my notes on naive bayes from yesterday. The part about smoothing con=
+fused me too, I think alpha just stops zero probabilities for words we never =
+saw.
+
+See you in class
+Alex

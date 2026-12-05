@@ -1,0 +1,16 @@
+From: Campus Library <library@example.edu>
+To: you@example.com
+Subject: Your book is due in 3 days
+Date: Thu, 10 Dec 2026 10:10:00 -0800
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Hello,
+
+This is a courtesy reminder that the following item is due on Monday:
+  Introduction to Machine Learning
+
+You can renew it online through your library account.
+
+Campus Library

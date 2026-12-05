@@ -1,0 +1,16 @@
+# Downloaded corpora (fetched by data/download.py)
+data/spamassassin/
+data/enron/
+# Your own mail never goes in the repo
+data/own/spam/*
+data/own/ham/*
+!data/own/spam/.gitkeep
+!data/own/ham/.gitkeep
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+!data/own/spam/README.txt
+!data/own/ham/README.txt
