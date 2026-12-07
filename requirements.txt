@@ -1,4 +1,4 @@
-scikit-learn>=1.4
+scikit-learn==1.6.1   # must match the version model.joblib was trained with
 numpy>=1.24
 pandas>=2.0
 joblib>=1.3

@@ -8,7 +8,7 @@ A machine-learning spam filter that connects to your real mailbox. Log in with a
 
 ## Quick start (grader)
 
-Requires **Python 3.9 or newer** (trained and run on Python 3.9 on macOS; also tested on 3.13 on Linux).
+Requires **Python 3.9 to 3.13** (trained on Python 3.9 on macOS; also tested on 3.13 on Linux). `requirements.txt` pins scikit-learn 1.6.1, the version the shipped model was trained with, and that version has no Python 3.14 builds.
 
 ```bash
 git clone <this repo>
@@ -71,6 +71,8 @@ Design decisions and the reasons for them are logged in `DECISIONS.md`.
 - **Poor transfer between corpora.** Trained on Enron alone, the model flags 56% of SpamAssassin's real mail as spam. Enron's normal mail is one company's business email, so the model learns "doesn't look like Enron business mail" rather than "looks like spam". Training on both corpora fixes this within the public data, but it shows how much the results depend on the kind of normal mail in the training set.
 - **False-positive target slightly missed.** The cutoff was chosen so that at most 1% of normal mail would be flagged, but on the test split 1.1% was. The cutoff is tuned on training data, so a small overshoot on new data is expected.
 - **Modern false positives are hard to measure.** The false-positive rate on recent mail can only be measured if normal emails are added to `data/own/ham/`. Without them, the recent-mail test only shows how much spam is caught.
+- **A demo false positive.** One of the 12 demo emails, a plain library due-date reminder, is flagged as spam (probability 0.61). Short automated notices with words like "account" and "online" look like spam to a model trained on 2000s mail.
+- **Pinned library version.** The saved model only loads reliably with the scikit-learn version it was trained with (1.6.1), which limits the Python versions the app supports.
 - **Enron has no headers.** To keep the two corpora consistent, the model ignores sender, routing and other header information that real spam filters rely on heavily.
 - **Text only, English only.** Images, attachments and non-English mail are ignored.
 - **Login limits.** Only providers that accept app passwords over IMAP work (Gmail, Yahoo, iCloud, most others). Outlook.com needs OAuth and isn't supported, and Google could restrict app passwords in future.
