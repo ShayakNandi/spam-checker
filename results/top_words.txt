@@ -1,0 +1,63 @@
+Top 30 spam words:
+  your
+  http
+  remove
+  no
+  software
+  our
+  online
+  here
+  money
+  you
+  viagra
+  hello
+  life
+  quality
+  numtoken
+  over numtoken
+  meds
+  low
+  click here
+  net
+  re numtoken
+  her
+  investment
+  site
+  product
+  de
+  gr
+  man
+  click
+  numtoken email
+
+Top 30 ham words:
+  enron
+  vince
+  wrote
+  louise
+  the
+  attached
+  thanks
+  url
+  enron com
+  doc
+  url urltoken
+  gas
+  urltoken date
+  emailtoken
+  energy
+  houston
+  to
+  on
+  for
+  that
+  password
+  dave
+  jim
+  texas
+  would
+  john
+  deal
+  power
+  kaminski
+  congratulations

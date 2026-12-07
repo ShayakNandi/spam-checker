@@ -1,0 +1,14 @@
+{
+  "threshold": 0.5750210454976887,
+  "model_name": "logistic_regression",
+  "best_params": {
+    "clf__C": 10.0,
+    "tfidf__max_features": 50000
+  },
+  "cv_f1": {
+    "naive_bayes": 0.9803761615889808,
+    "logistic_regression": 0.98671314711248
+  },
+  "n_train": 27945,
+  "n_own_train": 0
+}
