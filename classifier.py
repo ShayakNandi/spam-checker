@@ -1,5 +1,18 @@
 """Load the trained model, classify emails, and explain a verdict."""
+import os
+import warnings
 from pathlib import Path
+
+# On some Macs, NumPy's Apple Accelerate math library prints harmless
+# "divide by zero / overflow / invalid value encountered in matmul" warnings
+# during logistic regression. The results are unaffected, so we hide them,
+# also in the worker processes used for cross-validation.
+_MATMUL_WARNINGS = ["divide by zero encountered in matmul", "overflow encountered in matmul",
+                    "invalid value encountered in matmul"]
+for _message in _MATMUL_WARNINGS:
+    warnings.filterwarnings("ignore", message=_message, category=RuntimeWarning)
+_existing = [os.environ["PYTHONWARNINGS"]] if os.environ.get("PYTHONWARNINGS") else []
+os.environ["PYTHONWARNINGS"] = ",".join(_existing + [f"ignore:{m}:RuntimeWarning" for m in _MATMUL_WARNINGS])
 
 import joblib
 import numpy as np

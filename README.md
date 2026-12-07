@@ -8,7 +8,7 @@ A machine-learning spam filter that connects to your real mailbox. Log in with a
 
 ## Quick start (grader)
 
-Requires **Python 3.11 or newer** (tested on 3.13).
+Requires **Python 3.9 or newer** (trained and run on Python 3.9 on macOS; also tested on 3.13 on Linux).
 
 ```bash
 git clone <this repo>
@@ -65,8 +65,8 @@ Design decisions and the reasons for them are logged in `DECISIONS.md`.
 
 ## Known shortcomings
 
-- **Very small set of our own mail.** We collected only 37 spam emails from one personal inbox. That is far too few: one wrong verdict moves the score on it by about 3 points, and one inbox doesn't represent spam in general. Ideally this would be hundreds of emails from many people. Because of the small size, these emails are used only for testing, not training, so the model learns entirely from public data.
-- **Old training data.** The public corpora are from 2002-2006, and modern spam (crypto scams, phishing, image-heavy marketing) looks different. `evaluate.py` measures this gap, but with 37 test emails the measurement itself is rough.
+- **Very small set of our own mail.** We collected only 38 spam emails from one personal inbox (Google Takeout). That is far too few: one wrong verdict moves the score on it by about 3 points, and one inbox doesn't represent spam in general. Ideally this would be hundreds of emails from many people. Because of the small size, these emails are used only for testing, not training, so the model learns entirely from public data.
+- **Old training data.** The public corpora are from 2002-2006, and modern spam (crypto scams, phishing, image-heavy marketing) looks different. `evaluate.py` measures this gap, but with 38 test emails the measurement itself is rough.
 - **Modern false positives are hard to measure.** The false-positive rate on recent mail can only be measured if normal emails are added to `data/own/ham/`. Without them, the recent-mail test only shows how much spam is caught.
 - **Enron has no headers.** To keep the two corpora consistent, the model ignores sender, routing and other header information that real spam filters rely on heavily.
 - **Text only, English only.** Images, attachments and non-English mail are ignored.
