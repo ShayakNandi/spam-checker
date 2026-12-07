@@ -25,11 +25,13 @@ Each choice we made, with the reason, for the final report. Newest decisions go 
 | 19 | 2026-12-05 | **Explanations:** for each message, show the words whose TF-IDF value times model weight push most toward spam or ham | Makes verdicts understandable to the grader and gives screenshots for the report. | No explanation (black box). |
 | 20 | 2026-12-07 | **Own mail is test-only:** all 38 personal spam emails (from a Google Takeout Spam.mbox, after removing duplicates) form the recent-mail test set (`OWN_TEST_FRACTION = 1.0`); none are used for training, so the 5x weight is inactive | 38 is far too few to change a model trained on ~40k emails, while a 38-email test is more useful than a 7-email one. Shayak chose to use only these rather than collect more from friends. | 80/20 split of own mail (about 7 test emails, too noisy); collecting 100-200 from volunteers (more representative, not pursued for time). |
 | 21 | 2026-12-07 | **Hide NumPy's harmless 'encountered in matmul' RuntimeWarnings** (in `classifier.py`) | On Macs using Apple's Accelerate math library, logistic regression prints many of these warnings, but the results are unaffected (cross-validation F1 0.987). Hiding them keeps the output readable for the grader. | Leaving them (alarming and noisy). |
+| 22 | 2026-12-07 | **Compare recall, not F1, for the drift gap when our own mail has no ham** | Our 38 recent emails are all spam, so precision is trivially 1.0 and F1 is inflated (0.831). Recall (98.6% public vs. 71.1% recent) is the honest comparison. | F1 gap (understated the drop: 0.156 instead of 0.275). |
 
 ## Known shortcomings
 
 We document every known weakness for the report. The full list is in README.md under "Known shortcomings". The biggest are:
 
 - Only 38 of our own emails, from one inbox. This should ideally be hundreds from many people, and every recent-mail number in the report carries a large margin of error.
-- Training data is from 2002-2006.
+- Training data is from 2002-2006. Spam recall drops from 98.6% on the public test split to 71.1% on our recent spam.
+- Trained on Enron alone, the model flags 56% of SpamAssassin's normal mail as spam (poor transfer between corpora).
 - Without our own ham, the false-positive rate on modern mail can't be measured.
