@@ -106,8 +106,14 @@ def main():
         elif value is None and key[0].isdigit():
             print(f"{key:45s} (skipped: no data)")
     if clean["1_public_test_split"] and clean["3_own_recent_mail_held_out"]:
-        gap = clean["1_public_test_split"]["f1"] - clean["3_own_recent_mail_held_out"]["f1"]
-        print(f"\nDrift gap (public F1 minus your-mail F1): {gap:+.3f}")
+        public, own = clean["1_public_test_split"], clean["3_own_recent_mail_held_out"]
+        # With no ham in your own mail, precision and F1 are meaningless there
+        # (every flagged email is spam by definition), so compare spam recall.
+        metric = "f1" if own["ham"] > 0 else "recall"
+        gap = public[metric] - own[metric]
+        print(f"\nDrift gap (public {metric} minus your-mail {metric}): {gap:+.3f}")
+        if metric == "recall":
+            print("  (your mail has no ham, so only the share of spam caught can be compared)")
     print(f"\nWrote results/metrics.json, results/top_words.txt and confusion matrix charts.")
 
 

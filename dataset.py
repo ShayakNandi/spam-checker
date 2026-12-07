@@ -12,7 +12,7 @@ from pathlib import Path
 from preprocess import email_to_text, enron_to_text
 
 SEED = 42
-# Share of your own mail (data/own/) held out for testing. We only have 37 of
+# Share of your own mail (data/own/) held out for testing. We only have 38 of
 # our own emails, so all of them are used as a recent real-world test set and
 # none for training (see DECISIONS.md #20). With a few hundred, use 0.2 instead.
 OWN_TEST_FRACTION = 1.0

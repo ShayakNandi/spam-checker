@@ -8,7 +8,7 @@ A machine-learning spam filter that connects to your real mailbox. Log in with a
 
 ## Quick start (grader)
 
-Requires **Python 3.11 or newer** (tested on 3.13).
+Requires **Python 3.9 or newer** (trained and run on Python 3.9 on macOS; also tested on 3.13 on Linux).
 
 ```bash
 git clone <this repo>
@@ -65,8 +65,11 @@ Design decisions and the reasons for them are logged in `DECISIONS.md`.
 
 ## Known shortcomings
 
-- **Very small set of our own mail.** We collected only 37 spam emails from one personal inbox. That is far too few: one wrong verdict moves the score on it by about 3 points, and one inbox doesn't represent spam in general. Ideally this would be hundreds of emails from many people. Because of the small size, these emails are used only for testing, not training, so the model learns entirely from public data.
-- **Old training data.** The public corpora are from 2002-2006, and modern spam (crypto scams, phishing, image-heavy marketing) looks different. `evaluate.py` measures this gap, but with 37 test emails the measurement itself is rough.
+- **Very small set of our own mail.** We collected only 38 spam emails from one personal inbox (Google Takeout). That is far too few: one wrong verdict moves the score on it by about 3 points, and one inbox doesn't represent spam in general. Ideally this would be hundreds of emails from many people. Because of the small size, these emails are used only for testing, not training, so the model learns entirely from public data.
+- **Old training data.** The public corpora are from 2002-2006, and modern spam (crypto scams, phishing, image-heavy marketing) looks different. `evaluate.py` measures this gap, but with 38 test emails the measurement itself is rough.
+- **Large drop on recent spam.** The model catches 98.6% of spam in the public test split but only 71% (27 of 38) of our recent spam, a 27.5-point drop in recall. This is the clearest evidence of the age gap in the training data.
+- **Poor transfer between corpora.** Trained on Enron alone, the model flags 56% of SpamAssassin's real mail as spam. Enron's normal mail is one company's business email, so the model learns "doesn't look like Enron business mail" rather than "looks like spam". Training on both corpora fixes this within the public data, but it shows how much the results depend on the kind of normal mail in the training set.
+- **False-positive target slightly missed.** The cutoff was chosen so that at most 1% of normal mail would be flagged, but on the test split 1.1% was. The cutoff is tuned on training data, so a small overshoot on new data is expected.
 - **Modern false positives are hard to measure.** The false-positive rate on recent mail can only be measured if normal emails are added to `data/own/ham/`. Without them, the recent-mail test only shows how much spam is caught.
 - **Enron has no headers.** To keep the two corpora consistent, the model ignores sender, routing and other header information that real spam filters rely on heavily.
 - **Text only, English only.** Images, attachments and non-English mail are ignored.
