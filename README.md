@@ -47,7 +47,7 @@ python train.py             # compares models, picks a threshold, saves model.jo
 python evaluate.py          # writes metrics and charts to results/
 ```
 
-To include your own mail, save messages as `.eml` files into `data/own/spam/` and `data/own/ham/` before running `train.py`. In Gmail, open a message, click the ⋮ menu, and choose **Download message**. In most desktop mail apps you can drag a message into a folder. These folders are git-ignored, so your mail never ends up in the repo. By default all of your own emails are used as a test set of recent mail (`OWN_TEST_FRACTION = 1.0` in `dataset.py`). With a few hundred, set it to `0.2` so 80% go into training, where each counts 5x.
+To include your own mail, put messages into `data/own/spam/` and `data/own/ham/` before running `train.py`. Both `.eml` files (one email each) and `.mbox` files (many emails, such as `Spam.mbox` from [Google Takeout](https://takeout.google.com)) work. In Gmail, open a message, click the ⋮ menu, and choose **Download message**. In most desktop mail apps you can drag a message into a folder. These folders are git-ignored, so your mail never ends up in the repo. By default all of your own emails are used as a test set of recent mail (`OWN_TEST_FRACTION = 1.0` in `dataset.py`). With a few hundred, set it to `0.2` so 80% go into training, where each counts 5x.
 
 ## How it works
 

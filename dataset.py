@@ -5,6 +5,7 @@ Folder layout (see data/README.md):
   data/enron/enronN/spam|ham/<files>
   data/own/spam|ham/*.eml              optional, your own mail
 """
+import mailbox
 import random
 from pathlib import Path
 
@@ -43,11 +44,23 @@ def load_enron(data_dir=DATA_DIR):
     return rows
 
 
+def read_own_emails(folder):
+    """Raw bytes of every email in a folder: .eml files (one email each) and
+    .mbox files (many emails each, e.g. Spam.mbox from Google Takeout)."""
+    emails = []
+    for path in _files(folder):
+        if path.suffix.lower() == ".mbox":
+            emails += [message.as_bytes() for message in mailbox.mbox(path)]
+        else:
+            emails.append(path.read_bytes())
+    return emails
+
+
 def load_own(data_dir=DATA_DIR):
     rows = []
     for label_name, label in (("spam", 1), ("ham", 0)):
-        for path in _files(data_dir / "own" / label_name):
-            rows.append({"text": email_to_text(path.read_bytes()), "label": label, "source": "own"})
+        for raw in read_own_emails(data_dir / "own" / label_name):
+            rows.append({"text": email_to_text(raw), "label": label, "source": "own"})
     return rows
 
 

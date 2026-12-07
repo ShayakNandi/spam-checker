@@ -14,10 +14,10 @@ Skip SpamAssassin's `cmds` index files. Never send these messages into a live ma
 
 ## Your own mail
 
-- `own/spam/`: spam from your own Spam/Junk folder, one `.eml` file per message.
-- `own/ham/`: optional real mail from your inbox, same format.
+- `own/spam/`: spam from your own Spam/Junk folder, as `.eml` files or an `.mbox` file (e.g. `Spam.mbox` from Google Takeout).
+- `own/ham/`: optional real mail from your inbox, same formats.
 
-Both folders can be empty. `own/` is git-ignored, and 20% of it is held out as a real-world test set.
+Both folders can be empty. `own/` is git-ignored. By default all of it is used as a recent real-world test set (see `OWN_TEST_FRACTION` in `dataset.py`).
 
 ## Citations
 
