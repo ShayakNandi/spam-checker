@@ -47,7 +47,7 @@ python train.py             # compares models, picks a threshold, saves model.jo
 python evaluate.py          # writes metrics and charts to results/
 ```
 
-To include your own mail, save messages as `.eml` files into `data/own/spam/` and `data/own/ham/` before running `train.py`. In Gmail, open a message, click the ⋮ menu, and choose **Download message**. In most desktop mail apps you can drag a message into a folder. These folders are git-ignored, so your mail never ends up in the repo. Your emails count 5x in training, and 20% of them are held back as a test set of recent mail.
+To include your own mail, save messages as `.eml` files into `data/own/spam/` and `data/own/ham/` before running `train.py`. In Gmail, open a message, click the ⋮ menu, and choose **Download message**. In most desktop mail apps you can drag a message into a folder. These folders are git-ignored, so your mail never ends up in the repo. By default all of your own emails are used as a test set of recent mail (`OWN_TEST_FRACTION = 1.0` in `dataset.py`). With a few hundred, set it to `0.2` so 80% go into training, where each counts 5x.
 
 ## How it works
 
@@ -63,8 +63,12 @@ To include your own mail, save messages as `.eml` files into `data/own/spam/` an
 
 Design decisions and the reasons for them are logged in `DECISIONS.md`.
 
-## Limitations
+## Known shortcomings
 
-- The public corpora are from 2002-2006, so modern spam can look different. `evaluate.py` measures this gap using your own recent mail.
-- English text only. Images and attachments are ignored.
-- Only providers that accept app passwords over IMAP (Gmail, Yahoo, iCloud, most others).
+- **Very small set of our own mail.** We collected only 37 spam emails from one personal inbox. That is far too few: one wrong verdict moves the score on it by about 3 points, and one inbox doesn't represent spam in general. Ideally this would be hundreds of emails from many people. Because of the small size, these emails are used only for testing, not training, so the model learns entirely from public data.
+- **Old training data.** The public corpora are from 2002-2006, and modern spam (crypto scams, phishing, image-heavy marketing) looks different. `evaluate.py` measures this gap, but with 37 test emails the measurement itself is rough.
+- **Modern false positives are hard to measure.** The false-positive rate on recent mail can only be measured if normal emails are added to `data/own/ham/`. Without them, the recent-mail test only shows how much spam is caught.
+- **Enron has no headers.** To keep the two corpora consistent, the model ignores sender, routing and other header information that real spam filters rely on heavily.
+- **Text only, English only.** Images, attachments and non-English mail are ignored.
+- **Login limits.** Only providers that accept app passwords over IMAP work (Gmail, Yahoo, iCloud, most others). Outlook.com needs OAuth and isn't supported, and Google could restrict app passwords in future.
+- **Not adaptive.** The model doesn't learn from the user's corrections; retraining is a manual step.

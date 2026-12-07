@@ -23,3 +23,12 @@ Each choice we made, with the reason, for the final report. Newest decisions go 
 | 17 | 2026-12-05 | **Demo emails are 12 hand-written samples** (6 spam, 6 ham, reserved `example.*` domains) | The cloud build sandbox can't reach the corpora, and hand-written samples avoid shipping anyone's real mail. | Random corpus samples (could swap in later). |
 | 18 | 2026-12-05 | **Threshold rule:** lowest cutoff with ham false-positive rate at most 1% on out-of-fold training predictions, never below 0.5 | Out-of-fold predictions give an honest estimate without touching the test set; the 0.5 floor stops the model from becoming trigger-happy on easy data. | Fixed 0.5 cutoff. |
 | 19 | 2026-12-05 | **Explanations:** for each message, show the words whose TF-IDF value times model weight push most toward spam or ham | Makes verdicts understandable to the grader and gives screenshots for the report. | No explanation (black box). |
+| 20 | 2026-12-07 | **Own mail is test-only:** all 37 personal spam emails form the recent-mail test set (`OWN_TEST_FRACTION = 1.0`); none are used for training, so the 5x weight is inactive | 37 is far too few to change a model trained on ~40k emails, while a 37-email test is more useful than a 7-email one. Shayak chose to use only these 37 rather than collect more from friends. | 80/20 split of own mail (about 7 test emails, too noisy); collecting 100-200 from volunteers (more representative, not pursued for time). |
+
+## Known shortcomings
+
+We document every known weakness for the report. The full list is in README.md under "Known shortcomings". The biggest are:
+
+- Only 37 of our own emails, from one inbox. This should ideally be hundreds from many people, and every recent-mail number in the report carries a large margin of error.
+- Training data is from 2002-2006.
+- Without our own ham, the false-positive rate on modern mail can't be measured.

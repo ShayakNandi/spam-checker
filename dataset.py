@@ -11,6 +11,10 @@ from pathlib import Path
 from preprocess import email_to_text, enron_to_text
 
 SEED = 42
+# Share of your own mail (data/own/) held out for testing. We only have 37 of
+# our own emails, so all of them are used as a recent real-world test set and
+# none for training (see DECISIONS.md #20). With a few hundred, use 0.2 instead.
+OWN_TEST_FRACTION = 1.0
 DATA_DIR = Path(__file__).parent / "data"
 SKIP_NAMES = {"cmds", "README.txt", "README.md", ".gitkeep", ".DS_Store"}
 
@@ -74,6 +78,6 @@ def load_all(data_dir=DATA_DIR):
     public = remove_duplicates(load_spamassassin(data_dir) + load_enron(data_dir))
     own = remove_duplicates(load_own(data_dir))
     public_train, public_test = split(public)
-    own_train, own_test = split(own)
+    own_train, own_test = split(own, test_fraction=OWN_TEST_FRACTION)
     return {"public_train": public_train, "public_test": public_test,
             "own_train": own_train, "own_test": own_test}
