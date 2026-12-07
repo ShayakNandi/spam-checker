@@ -67,6 +67,8 @@ def main():
         raise SystemExit("No training data found. Run `python data/download.py` first.")
     print(f"Training on {len(texts)} emails ({labels.sum()} spam), "
           f"including {len(data['own_train'])} of your own (weight {OWN_MAIL_WEIGHT}).")
+    print(f"Found {len(data['own_train']) + len(data['own_test'])} of your own emails after removing duplicates: "
+          f"{len(data['own_train'])} for training, {len(data['own_test'])} kept for testing.")
 
     folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
     results = {}
