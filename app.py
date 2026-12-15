@@ -89,22 +89,22 @@ with inbox_tab:
     if connect_clicked:
         try:
             conn = mail_client.connect(host or mail_client.PROVIDERS[provider], username, password)
-            st.session_state["login"] = (host or mail_client.PROVIDERS[provider], username, password)
+            st.session_state["imap_login"] = (host or mail_client.PROVIDERS[provider], username, password)
             st.session_state["folders"] = mail_client.list_folders(conn)
             conn.logout()
         except (imaplib.IMAP4.error, OSError) as error:
-            st.session_state.pop("login", None)
+            st.session_state.pop("imap_login", None)
             st.error(f"Login failed: {error}. Check the server, address and app password. "
                      "You can still try the app on the Demo emails tab.")
 
-    if "login" in st.session_state:
+    if "imap_login" in st.session_state:
         folders = st.session_state["folders"]
-        st.success(f"Connected as {st.session_state['login'][1]}")
+        st.success(f"Connected as {st.session_state['imap_login'][1]}")
         folder = st.selectbox("Folder", folders)
         count = st.slider("How many recent messages to check", 10, 200, 50, step=10)
         if st.button("Check messages", type="primary"):
             with st.spinner("Fetching mail..."):
-                conn = mail_client.connect(*st.session_state["login"])
+                conn = mail_client.connect(*st.session_state["imap_login"])
                 try:
                     st.session_state["messages"] = mail_client.fetch_recent(conn, folder, count)
                 finally:
