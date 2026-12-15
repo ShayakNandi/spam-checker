@@ -32,10 +32,11 @@ Each choice we made, with the reason, for the final report. Newest decisions go 
 | 26 | 2026-12-15 | **Verify the mail server's TLS certificate** with `ssl.create_default_context()` and the `certifi` CA list | Code review found the connection did not explicitly verify certificates, so a fake server could have received the password. `certifi` avoids missing-certificate errors on some Macs. A certificate failure is shown as a clear message. | Python's default IMAP context (not guaranteed to verify on older versions). |
 | 27 | 2026-12-15 | **Catch errors while fetching mail and clear old results when connecting** | An expired or revoked app password or a dropped connection previously crashed the app mid-fetch. Clearing fetched mail on every new connection stops one account's mail from showing under another. | Leaving errors uncaught. |
 | 28 | 2026-12-15 | **Report-experiment packages in `requirements-experiments.txt`** (psutil, adversarial-robustness-toolbox) | Keeps the grader's app install small while making the benchmark and attack scripts reproducible. Tested that ART installs alongside scikit-learn 1.6.1. | Adding them to `requirements.txt` (heavier install for every grader). |
+| 29 | 2026-12-15 | **Short README:** setup, usage and file list only; evaluation, limitations and shortcomings live in the report | Shayak's request: the README should be direct, and the report already covers biases and shortcomings in depth. | Keeping the long shortcomings list in the README (duplicated the report). |
 
 ## Known shortcomings
 
-We document every known weakness for the report. The full list is in README.md under "Known shortcomings". The biggest are:
+We document every known weakness for the report. The full discussion is in the report (`report/report.pdf`). The biggest are:
 
 - Only 38 of our own emails, from one inbox. This should ideally be hundreds from many people, and every recent-mail number in the report carries a large margin of error.
 - Training data is from 2002-2006. Spam recall drops from 98.6% on the public test split to 71.1% on our recent spam.
