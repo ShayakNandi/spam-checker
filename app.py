@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from PIL import Image
 
 import mail_client
 from classifier import MODEL_PATH, classify_raw, explain, load_model
@@ -14,8 +15,9 @@ from preprocess import decode_subject, parse_email
 
 DEMO_DIR = Path(__file__).parent / "demo_emails"
 
-st.set_page_config(page_title="Spam Checker", page_icon="📬", layout="wide")
-st.title("📬 Spam Checker")
+# A fully transparent 1x1 image as the tab icon, so the browser tab shows no favicon.
+st.set_page_config(page_title="Spam Checker", page_icon=Image.new("RGBA", (1, 1), (0, 0, 0, 0)), layout="wide")
+st.title("Spam Checker")
 st.caption("Checks your email with a machine-learning spam model. Read-only: nothing in your mailbox is changed.")
 
 
@@ -30,6 +32,12 @@ if not MODEL_PATH.exists():
 model = get_model()
 
 
+def verdict_color(verdict):
+    if verdict == "Spam":
+        return "background-color: #f8d7da; color: #842029; font-weight: 600"
+    return "background-color: #d1e7dd; color: #0f5132; font-weight: 600"
+
+
 def show_results(messages, key):
     """Classify the messages and show a table plus a per-message explanation."""
     if not messages:
@@ -37,7 +45,7 @@ def show_results(messages, key):
         return
     verdicts = classify_raw(model, [m["raw"] for m in messages])
     table = pd.DataFrame({
-        "Verdict": ["🚫 Spam" if is_spam else "✅ Ham" for is_spam, _ in verdicts],
+        "Verdict": ["Spam" if is_spam else "Ham" for is_spam, _ in verdicts],
         "Spam probability": [round(p, 3) for _, p in verdicts],
         "From": [m["from"] for m in messages],
         "Subject": [m["subject"] for m in messages],
@@ -48,7 +56,9 @@ def show_results(messages, key):
     col1.metric("Messages checked", len(messages))
     col2.metric("Flagged as spam", n_spam)
     col3.metric("Spam threshold", f"{model['threshold']:.2f}")
-    st.dataframe(table, hide_index=True)
+    # Color only the Verdict cells: red for spam, green for ham.
+    styled = table.style.map(verdict_color, subset=["Verdict"]).format({"Spam probability": "{:.3f}"})
+    st.dataframe(styled, hide_index=True)
 
     st.subheader("Why did the model decide that?")
     labels = [f"{i + 1}. {row.Verdict}  {row.Subject[:80]}" for i, row in enumerate(table.itertuples())]
