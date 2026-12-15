@@ -18,7 +18,7 @@ DEMO_DIR = Path(__file__).parent / "demo_emails"
 # A fully transparent 1x1 image as the tab icon, so the browser tab shows no favicon.
 st.set_page_config(page_title="Spam Checker", page_icon=Image.new("RGBA", (1, 1), (0, 0, 0, 0)), layout="wide")
 st.title("Spam Checker")
-st.caption("Checks your email with a machine-learning spam model. Read-only: nothing in your mailbox is changed.")
+st.caption("University of Washington Bothell, CSS576A Final Project")
 
 
 @st.cache_resource
