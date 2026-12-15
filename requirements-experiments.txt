@@ -1,0 +1,4 @@
+# Extra packages for the report experiments (not needed for the app).
+-r requirements.txt
+psutil>=5.9                           # benchmark.py: memory use
+adversarial-robustness-toolbox>=1.17  # art_attack.py: FGSM and JSMA attacks

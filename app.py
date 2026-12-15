@@ -3,6 +3,7 @@
 Run:  streamlit run app.py
 """
 import imaplib
+import ssl
 from pathlib import Path
 
 import pandas as pd
@@ -97,13 +98,20 @@ with inbox_tab:
                                       "(needs 2-Step Verification). It is only kept in memory.")
         connect_clicked = st.form_submit_button("Connect")
     if connect_clicked:
+        # Forget the previous account's session, including any mail already fetched.
+        for key in ("imap_login", "folders", "messages", "inbox_pick"):
+            st.session_state.pop(key, None)
         try:
             conn = mail_client.connect(host or mail_client.PROVIDERS[provider], username, password)
+            try:
+                st.session_state["folders"] = mail_client.list_folders(conn)
+            finally:
+                conn.logout()
             st.session_state["imap_login"] = (host or mail_client.PROVIDERS[provider], username, password)
-            st.session_state["folders"] = mail_client.list_folders(conn)
-            conn.logout()
+        except ssl.SSLCertVerificationError as error:
+            st.error(f"The server's security certificate could not be verified ({error.verify_message}). "
+                     "The app refuses to connect, to protect your password.")
         except (imaplib.IMAP4.error, OSError) as error:
-            st.session_state.pop("imap_login", None)
             st.error(f"Login failed: {error}. Check the server, address and app password. "
                      "You can still try the app on the Demo emails tab.")
 
@@ -113,12 +121,22 @@ with inbox_tab:
         folder = st.selectbox("Folder", folders)
         count = st.slider("How many recent messages to check", 10, 200, 50, step=10)
         if st.button("Check messages", type="primary"):
-            with st.spinner("Fetching mail..."):
-                conn = mail_client.connect(*st.session_state["imap_login"])
-                try:
-                    st.session_state["messages"] = mail_client.fetch_recent(conn, folder, count)
-                finally:
-                    conn.logout()
+            st.session_state.pop("messages", None)
+            try:
+                with st.spinner("Fetching mail..."):
+                    conn = mail_client.connect(*st.session_state["imap_login"])
+                    try:
+                        st.session_state["messages"] = mail_client.fetch_recent(conn, folder, count)
+                    finally:
+                        try:
+                            conn.logout()
+                        except (imaplib.IMAP4.error, OSError):
+                            pass  # the connection may already be gone
+            except imaplib.IMAP4.error as error:
+                st.error(f"The mail server refused the request: {error}. If your app password was "
+                         "revoked or expired, create a new one and connect again.")
+            except (OSError, RuntimeError) as error:
+                st.error(f"Could not fetch mail: {error}. Check your internet connection and try again.")
         if "messages" in st.session_state:
             show_results(st.session_state["messages"], key="inbox")
 

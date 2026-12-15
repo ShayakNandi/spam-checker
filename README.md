@@ -2,7 +2,7 @@
 
 A machine-learning spam filter that connects to your real mailbox. Log in with an app password, pick a folder, and see a spam or ham verdict for each recent email, along with the words that drove each decision. The app is **read-only**: it never moves, deletes, or marks your mail as read, and your password is only kept in memory while the app runs.
 
-- **Model:** TF-IDF word and word-pair features + Multinomial Naive Bayes (logistic regression compared during training)
+- **Model:** TF-IDF word and word-pair features + logistic regression (C = 10, 50,000 features). Multinomial Naive Bayes was also tried and scored slightly lower in cross-validation (F1 0.980 vs. 0.987).
 - **Training data:** SpamAssassin public corpus + Enron-Spam, plus optional emails from your own inbox
 - **App:** Streamlit web app on your own computer, using Python's `imaplib`
 
@@ -49,6 +49,18 @@ python evaluate.py          # writes metrics and charts to results/
 
 To include your own mail, put messages into `data/own/spam/` and `data/own/ham/` before running `train.py`. Both `.eml` files (one email each) and `.mbox` files (many emails, such as `Spam.mbox` from [Google Takeout](https://takeout.google.com)) work. In Gmail, open a message, click the ⋮ menu, and choose **Download message**. In most desktop mail apps you can drag a message into a folder. These folders are git-ignored, so your mail never ends up in the repo. By default all of your own emails are used as a test set of recent mail (`OWN_TEST_FRACTION = 1.0` in `dataset.py`). With a few hundred, set it to `0.2` so 80% go into training, where each counts 5x.
 
+## Report experiments (optional)
+
+The speed, memory and adversarial-attack numbers in the report come from two scripts with extra dependencies:
+
+```bash
+pip install -r requirements-experiments.txt   # adds psutil and adversarial-robustness-toolbox
+python report/scripts/benchmark.py
+python report/scripts/art_attack.py
+```
+
+These are not needed to run the app.
+
 ## How it works
 
 | Step | File | What happens |
@@ -56,9 +68,9 @@ To include your own mail, put messages into `data/own/spam/` and `data/own/ham/`
 | Data collection | `data/download.py` | Downloads the public corpora. See `data/README.md` for sources and citations. |
 | Preprocessing | `preprocess.py` | Keeps only the subject and body (HTML stripped), lowercases, and replaces links, email addresses, dates, domains, numbers, and `$` with tokens, so the model learns patterns rather than 2004-era details. |
 | Loading and splitting | `dataset.py` | Removes duplicates, then does a stratified 80/20 train/test split with a fixed seed. |
-| Training | `train.py` | 5-fold cross-validation over Naive Bayes and logistic regression settings; picks the spam threshold so under 1% of real mail is flagged. |
+| Training | `train.py` | 5-fold cross-validation over Naive Bayes and logistic regression settings, keeping the better one (logistic regression won); picks the spam threshold (0.575) so under 1% of real mail is flagged. |
 | Evaluation | `evaluate.py` | Held-out test split, a cross-corpus test (train on Enron, test on SpamAssassin), and your held-out recent mail. |
-| Mail access | `mail_client.py` | Read-only IMAP: `select(readonly=True)` and `BODY.PEEK[]`. |
+| Mail access | `mail_client.py` | Read-only IMAP over TLS with certificate and host-name checks: `select(readonly=True)` and `BODY.PEEK[]`. |
 | App | `app.py`, `classifier.py` | Streamlit interface, predictions, and per-message explanations. |
 
 Design decisions and the reasons for them are logged in `DECISIONS.md`.

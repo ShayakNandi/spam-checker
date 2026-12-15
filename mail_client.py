@@ -6,6 +6,13 @@ never marks mail as read, moves it, or deletes it.
 import email
 import imaplib
 import re
+import ssl
+
+try:  # certifi's up-to-date CA list (installed with streamlit); avoids missing-certificate errors on some Macs
+    import certifi
+    _CA_FILE = certifi.where()
+except ImportError:
+    _CA_FILE = None
 
 from preprocess import decode_subject
 
@@ -20,8 +27,13 @@ LIST_LINE_RE = re.compile(r'\((?P<flags>[^)]*)\) (?P<delim>"[^"]*"|NIL) (?P<name
 
 
 def connect(host, username, password, port=993):
-    """Log in over SSL. Raises imaplib.IMAP4.error if the login is refused."""
-    conn = imaplib.IMAP4_SSL(host, port, timeout=30)
+    """Log in over TLS, checking the server's certificate and host name.
+
+    Raises imaplib.IMAP4.error if the login is refused and
+    ssl.SSLCertVerificationError if the server's certificate can't be trusted.
+    """
+    context = ssl.create_default_context(cafile=_CA_FILE)  # verifies certificate and host name
+    conn = imaplib.IMAP4_SSL(host, port, ssl_context=context, timeout=30)
     conn.login(username, password)
     return conn
 
